@@ -24,6 +24,7 @@ const core=transform(read('../lan/jjfm-core.js'),[
 fs.writeFileSync('core.js',core);
 const lan=read('../lan/lan.js').split('function connectLAN')[0]
  .replace(/const homeLAN=.*/, "const homeLAN=!location.hash.startsWith('#join=');")
+ .replace(/<form id="joinLAN">.*?<\/form>/,'<form id="joinLAN" hidden></form>')
  .replace(/const roleLAN[\s\S]*?let sock/,'let sock');
 const draft=read('draft.js').replace('/* CLASSES */',JSON.stringify(JSON.parse(read('classes.json'))));
 const room=transform(read('room.js'),[
@@ -47,7 +48,7 @@ const control=transform(read('../lan/control.js'),[
 const html=transform(read('../lan/JJFM_7v7.html').replaceAll('src="','src="../lan/'),[
  ['../lan/jjfm-core.js','core.js'],
  ['href="lan.css"','href="../lan/lan.css"><link rel="stylesheet" href="room.css"><link rel="stylesheet" href="stars.css"'],
- ['/* LAN_RUNTIME */',[lan,room,control,read('effects.js')].join('\n')],
+ ['/* LAN_RUNTIME */',[lan,room,read('invite.js'),control,read('effects.js')].join('\n')],
  ['const rotate=(phone.matches',"const rotate=document.getElementById('lan')?.hidden && (phone.matches"],
  ['2502 对阵 2503 · 七人制','自由组队 · 七人制'],
  ["document.getElementById('club')?.value==='2503'?'2503':'2502'","document.getElementById('club')?.value||'2502'"],
@@ -63,6 +64,8 @@ const html=transform(read('../lan/JJFM_7v7.html').replaceAll('src="','src="../la
  ['renderer.render(scene, camera);','paint33(timeNow);renderer.render(scene, camera);']
 ]);
 fs.writeFileSync('index.html',html);
+
+
 
 
 

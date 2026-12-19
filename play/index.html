@@ -5258,7 +5258,7 @@ const club=side=>String(choices33[side][0]);
       // Single authoritative simulation. Client only renders complete pose snapshots.
 const homeLAN=!location.hash.startsWith('#join=');
 document.body.classList.toggle('away',!homeLAN);
-document.body.insertAdjacentHTML('beforeend','<div id="lan"><section><small>JJFM  /  3.3　LAN</small><h2>'+(homeLAN?'2502　主场 · 蓝队':'2503　客场 · 红队')+'</h2><p id="msgLAN"></p><form id="joinLAN"><input id="pinLAN" placeholder="六位房间码" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required><button>加入比赛</button></form></section></div><div hidden id="guestHUD"></div><div hidden id="padLAN"><div></div><div></div></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="lan"><section><small>JJFM  /  3.3　LAN</small><h2>'+(homeLAN?'2502　主场 · 蓝队':'2503　客场 · 红队')+'</h2><p id="msgLAN"></p><form id="joinLAN" hidden></form></section></div><div hidden id="guestHUD"></div><div hidden id="padLAN"><div></div><div></div></div>');
 const lobby=byId('lan'),hint=byId('msgLAN'),formLAN=byId('joinLAN'),guestHUD=byId('guestHUD'),padLAN=byId('padLAN');
 let sock,readyLAN=false,lastReply=0,lastFrame=0,remote=null,bits=0,heldLAN=0,chargeLAN=null,lockedLAN=0,prevLAN,nextLAN,arrivedLAN=0,latencyLAN=0;
 const codesLAN=['KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyJ','KeyK','KeyL','KeyU','KeyR','KeyQ','KeyI'];
@@ -5298,7 +5298,7 @@ if(homeLAN){
   window.addEventListener('blur',()=>inputLAN(0));
 }
 
-// Pair directly over local ICE candidates. No signaling service or public relays.
+// Local ICE candidates with encrypted invitation signaling.
 let peer33,channel33,otherVisible=false;
 const base33=location.origin+location.pathname;
 function encode33(sdp){return btoa(sdp).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}
@@ -5329,7 +5329,7 @@ function bind33(c){
  sock={get readyState(){return c.readyState==='open'?1:0},get bufferedAmount(){return c.bufferedAmount},
    send(data){if(c.readyState==='open')c.send(data)}};
  c.onopen=()=>{
-   lastReply=performance.now();formLAN.hidden=true;
+   stopInvite33();lastReply=performance.now();formLAN.hidden=true;
    c.send(JSON.stringify(['team',...choices33[homeLAN?'blue':'red']]));hint.textContent='已连接，等待对方回到网页…';beat33();
  };
  c.onmessage=e=>{
@@ -5348,7 +5348,7 @@ function bind33(c){
      if(frame[1027])startFx33(frame[1024],frame[1025],frame[1026]);prevLAN=nextLAN;nextLAN=frame;arrivedLAN=performance.now();
    }
  };
- c.onclose=()=>paused33('连接已结束。请重新开房，交换新的邀请和应答码。');
+ c.onclose=()=>paused33('连接已结束。请重新开房，分享新链接。');
 }
 setInterval(()=>{
  if(channel33?.readyState!=='open')return;
@@ -5374,41 +5374,133 @@ async function initLAN(){
  byId('btn-kickoff').textContent='双人开球　2502 vs 2503';
  teamPicker.value='2502';teamPicker.add(new Option('2501','2501'));teamPicker.add(new Option('2504','2504'));teamPicker.disabled=true;watchAI.checked=false;watchAI.disabled=true;syncClubs();
  formLAN.hidden=true;await draft33();lobby.querySelector('h2').textContent=homeLAN?'创建对战 · '+club('blue')+' 蓝队':'加入对战 · '+club('red')+' 红队';
- formLAN.innerHTML='<textarea id="out33" readonly rows="2" aria-label="配对信息"></textarea><button id="copy33" type="button">复制</button><span id="netNote"></span><div id="back33"><textarea rows="2" id="in33" placeholder="粘贴对方发回的应答码" aria-label="应答码"></textarea><button id="confirm33">连接并进入比赛</button></div>';
+ formLAN.innerHTML='<button type="button" id="share33">分享邀请</button><button type="button" id="copy33" class="light">复制邀请链接</button><input id="out33" aria-label="邀请链接" readonly style="display:block;width:100%;box-sizing:border-box;margin:10px 0"><span id="netNote"></span>';
  lobby.querySelector('section').insertAdjacentHTML('beforeend','<footer><a href="./">重新开房</a><a href="../">返回校园版</a></footer>');
- const out=byId('out33'),note=byId('netNote'),copy=byId('copy33');
- formLAN.hidden=true;hint.textContent='正在准备本地连接…';
- if(!window.RTCPeerConnection){hint.textContent='当前浏览器不支持 WebRTC，请用新版 Chrome 或 Edge 打开。';return}
+ formLAN.hidden=true;hint.textContent='正在准备连接…';
  try{
    peer33=new RTCPeerConnection({iceServers:[]});
    peer33.onconnectionstatechange=()=>{
-     if(peer33.connectionState==='failed')paused33('连接失败。请检查是否在同一 Wi-Fi、是否允许局域网访问，并重新开房。');
+     if(peer33.connectionState==='failed'){stopInvite33();formLAN.hidden=true;paused33('连接失败。请检查是否在同一 Wi-Fi、是否允许局域网访问，并重新开房。')}
    };
-   if(homeLAN){
-     bind33(peer33.createDataChannel('jjfm33',{ordered:true}));
-     out.value=base33+'#join='+await local33(await peer33.createOffer());
-     hint.textContent='① 双方连接同一 Wi-Fi。把邀请链接发给对方。\n② 保留本页，粘贴对方发回的应答码。';
-     formLAN.onsubmit=async e=>{
-       e.preventDefault();
-       try{
-         await peer33.setRemoteDescription({type:'answer',sdp:decode33(byId('in33').value)});
-         byId('confirm33').disabled=true;note.textContent='正在直连…';
-       }catch{note.textContent='请检查应答码是否完整。'}
-     };
-   }else{
-     peer33.ondatachannel=e=>bind33(e.channel);
-     await peer33.setRemoteDescription({type:'offer',sdp:decode33(location.hash)});
-     out.value=await local33(await peer33.createAnswer());
-     byId('back33').hidden=true;
-     hint.textContent='把应答码发回给房主。保持本页打开，连接成功后自动进入比赛。';
-   }
-   formLAN.hidden=false;copy.textContent=homeLAN?'复制邀请链接':'复制应答码';
-   copy.onclick=async()=>{
-     try{await navigator.clipboard.writeText(out.value);note.textContent='已复制，请私发给对方'}
-     catch{out.focus();out.select();note.textContent='请手动复制选中内容'}
-   };
- }catch(err){hint.textContent=err.message==='ice'?'没有可用的网络地址，请检查局域网访问权限后重试。':'配对失败，请使用完整的新邀请链接，并用 Chrome 或 Edge 打开。'}
+   await invite33(byId('out33'),byId('netNote'));
+ }catch(err){hint.textContent=err.message==='link'?'邀请链接已失效，请让房主分享新链接。':'请检查网络权限，使用新版 Chrome 或 Edge 打开。'}
 }
+
+// One-time WebRTC rendezvous. Only encrypted signaling leaves the two browsers.
+// MQTT 3.1.1 over WebSocket, clean session, no retained messages, QoS 0.
+let stopInvite33=()=>{};
+async function invite33(out,note){
+ const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');
+ const random=n=>crypto.getRandomValues(new Uint8Array(n));
+ const token=homeLAN?hex(random(32)):location.hash.slice(6);
+ if(!/^[0-9a-f]{64}$/.test(token))throw Error('link');
+ const keyBytes=Uint8Array.from(token.match(/../g),v=>parseInt(v,16));
+ const key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['encrypt','decrypt']);
+ const tag=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',keyBytes))).slice(0,32);
+ const topic='jjfm/v33/'+tag+'/';
+ const enc=new TextEncoder(),dec=new TextDecoder();
+ function field(text){
+   const data=enc.encode(text);
+   return [data.length>>8,data.length&255,...data];
+ }
+ const incoming=field(topic+(homeLAN?'host':'guest'));
+ const outgoing=field(topic+(homeLAN?'guest':'host'));
+ let ws,subscribed=false,closed=false,working=false,accepted=false,lastPing=0,attempt=0;
+ let signal=homeLAN?null:{kind:'hello'};
+ const guestId=hex(random(8));
+ if(homeLAN){
+   bind33(peer33.createDataChannel('jjfm33',{ordered:true}));
+   const offer=await local33(await peer33.createOffer());
+   signal={kind:'offer',offer};
+   out.value=base33+'#join='+token;
+   formLAN.hidden=false;
+   hint.textContent='把邀请链接分享给同一 Wi-Fi 下的好友。对方选好阵容后自动连接，请保留此页。';
+   const share=byId('share33');
+   share.hidden=!navigator.share;
+   share.onclick=async()=>{try{await navigator.share({title:'JJFM 双人对战',url:out.value})}catch(e){if(e.name!=='AbortError')note.textContent='请使用下方邀请链接'}};
+   byId('copy33').onclick=async()=>{
+     try{await navigator.clipboard.writeText(out.value);note.textContent='邀请链接已复制'}
+     catch{out.select();note.textContent='请分享选中的网址'}
+   };
+ }else{
+   peer33.ondatachannel=e=>bind33(e.channel);
+   hint.textContent='正在加入对战，请保持房主页面打开…';
+ }
+ function send(type,body){
+   if(ws?.readyState!==1||closed)return;
+   const header=[type];let n=body.length;
+   do{const digit=n%128;n=Math.floor(n/128);header.push(digit+(n?128:0))}while(n);
+   ws.send(Uint8Array.from([...header,...body]));
+ }
+ async function announce(){
+   if(!subscribed||closed||accepted||!signal)return;
+   // Offers are only sent in response to an authenticated guest.
+   if(homeLAN&&!signal.id)return;
+   const iv=random(12);
+   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify({...signal,id:homeLAN?signal.id:guestId})));
+   send(48,[...outgoing,...iv,...new Uint8Array(cipher)]);
+ }
+ async function receive(bytes){
+   if(working||accepted||closed||bytes.length<30||bytes.length>24000)return;
+   working=true;
+   try{
+     const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+     const msg=JSON.parse(dec.decode(data));
+     if(!/^[0-9a-f]{16}$/.test(msg.id))return;
+     if(homeLAN){
+       if(msg.kind==='hello'&&(!signal.id||signal.id===msg.id)){signal.id=msg.id;await announce()}
+       else if(msg.kind==='answer'&&msg.id===signal.id){
+         await peer33.setRemoteDescription({type:'answer',sdp:decode33(msg.answer)});
+         accepted=true;hint.textContent='好友已加入，正在直连…';
+       }
+     }else if(msg.id===guestId&&msg.kind==='offer'&&signal.kind==='hello'){
+       await peer33.setRemoteDescription({type:'offer',sdp:decode33(msg.offer)});
+       signal={kind:'answer',answer:await local33(await peer33.createAnswer())};
+       hint.textContent='已找到房主，正在直连…';await announce();
+     }
+   }catch(err){if(err.message==='ice')hint.textContent='无法获取局域网地址，请检查本地网络权限。'}
+   finally{working=false}
+ }
+ function connect(){
+   if(closed)return;
+   const s=ws=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt');
+   s.binaryType='arraybuffer';
+   const timeout=setTimeout(()=>{if(!subscribed)s.close()},9000);
+   s.onopen=()=>send(16,[...field('MQTT'),4,2,0,30,...field('jf'+hex(random(9)))]);
+   s.onmessage=e=>{
+     if(s!==ws||closed)return;
+     const a=new Uint8Array(e.data);
+     if(a[0]===32&&a[3]===0)send(130,[0,1,...incoming,0]);
+     if(a[0]===144&&a[4]===0){
+       subscribed=true;clearTimeout(timeout);attempt=0;
+       if(note.textContent.startsWith('配对'))note.textContent='';
+       if(!homeLAN&&signal.kind==='hello')hint.textContent='正在等待房主回应…';
+       announce();
+     }
+     if(a[0]===48){
+       let i=1;while(i<5&&(a[i++]&128)){}
+       if(incoming.every((b,k)=>a[i+k]===b))receive(a.slice(i+incoming.length));
+     }
+   };
+   s.onclose=()=>{
+     clearTimeout(timeout);subscribed=false;
+     if(closed)return;
+     const msg='配对服务暂时不可用，正在重试…';
+     if(homeLAN)note.textContent=msg;else hint.textContent=msg;
+     setTimeout(connect,Math.min(5000,1000*++attempt));
+   };
+ }
+ const heartbeat=setInterval(()=>{
+   if(Date.now()-lastPing>12000){send(192,[]);lastPing=Date.now()}
+   if(!homeLAN)announce();
+ },1800);
+ const expire=setTimeout(()=>{
+   stopInvite33();formLAN.hidden=true;hint.textContent='邀请已超时，请房主重新开房并分享新链接。';
+ },300000);
+ stopInvite33=()=>{closed=true;clearInterval(heartbeat);clearTimeout(expire);ws?.close()};
+ connect();
+}
+
 
 function axisLAN(){return [((bits>>3)&1)-((bits>>2)&1),((bits>>1)&1)-(bits&1)]}
 function chooseLAN(){

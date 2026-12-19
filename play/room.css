@@ -1,0 +1,13 @@
+#lan{background:linear-gradient(105deg,#04181cf2,#12282aac),url(../assets/pitch-DQuYDwkF.png) center top/cover;touch-action:pan-y}
+#lan section{width:min(92vw,530px);margin:14px 0;box-sizing:border-box;touch-action:pan-y}
+#lan h2{font-size:clamp(19px,4vw,27px)}
+#lan textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;background:#021518;color:#e2faff;border:1px solid #527773;border-radius:9px;font:14px monospace;resize:none;user-select:text;touch-action:auto}
+#lan button{margin:5px 8px 5px 0;padding:9px 16px}
+#lan a{color:#bee1e5;font-size:13px}
+#lan button:disabled{opacity:.5}
+#lan p{font-size:14px}
+#lan #joinLAN[hidden],#lan [hidden]{display:none!important}
+#lan .light{background:#204349;color:white}
+#lan small{font-size:11px}
+#lan footer{margin-top:10px;display:flex;justify-content:space-between;gap:6px}
+#lan #netNote{color:#f9df98;font-size:13px}

@@ -19,13 +19,42 @@ async function invite33(out,note){
  const outgoing=field(topic+(homeLAN?'guest':'host'));
  let ws,subscribed=false,closed=false,working=false,accepted=false,lastPing=0,attempt=0;
  let signal=homeLAN?null:{kind:'hello'};
- let round=0,timer,rebuilding=false;
+ let round=0,timer,rebuilding=false,peerIP='',requested=false,pairedAt=0,confirmed=false;
+ const panel=wifiPanel33(ip=>{
+   peerIP=ip;
+   if(homeLAN)retry();
+   else {requested=true;requestNewRound()}
+ });
+ function requestNewRound(){
+   if(!requested||homeLAN||closed)return;
+   announce({kind:'retry',round,id:guestId});
+ }
+ function paired(){
+   if(!pairedAt)pairedAt=Date.now();
+   panel.hidden=false;
+ }
+ function progress(){
+   if(!pairedAt||closed)return;
+   const elapsed=Math.floor((Date.now()-pairedAt)/1000);
+   const local=peer33.localDescription?.sdp||'',remote=peer33.remoteDescription?.sdp||'';
+   const stage=confirmed?'双方已确认':homeLAN?'等待客机应答':'等待房主确认';
+   const phase=({new:'准备中',checking:'检测网络',connected:'网络已通',completed:'网络已通',failed:'路径不可达',disconnected:'已断开'})[peer33.iceConnectionState]||'等待连接';
+   const mdns=remote.includes('.local')||local.includes('.local');
+   byId('step33').textContent=stage+' · '+phase+' · 第 '+(round+1)+' 轮 · '+elapsed+' 秒'+(mdns&&elapsed>=5?'\n检测到本地名称。若连接超时，可展开下方选项。':'');
+ }
+ const ticker=setInterval(progress,750);
  const directHint='直连仍未成功。请两台设备都用 Chrome 或 Edge 打开，允许本地网络访问，关闭 VPN，并确认 Wi-Fi 未开启访客隔离。也可以让一台设备开热点，另一台连入。';
  function makePeer(n){
+   confirmed=false;
    if(channel33){channel33.onclose=null;channel33.onopen=null;channel33.onmessage=null;channel33=null}
    if(peer33){peer33.ondatachannel=null;peer33.close()}
-   const iceServers=n===0?[]:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
+   const iceServers=n===0||peerIP?[]:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
    const pc=peer33=new RTCPeerConnection({iceServers});
+   pc.onicecandidate=e=>{
+     if(pc!==peer33||!e.candidate||closed||!signal||!pairedAt)return;
+     const candidate=e.candidate.toJSON();
+     if(!candidate.candidate.includes(' typ relay '))announce({kind:'ice',round,candidate});
+   };
    if(homeLAN)bind33(pc.createDataChannel('jjfm33',{ordered:true}));
    else pc.ondatachannel=e=>{if(pc===peer33)bind33(e.channel)};
  }
@@ -105,26 +134,38 @@ async function invite33(out,note){
    send(48,[...outgoing,...iv,...new Uint8Array(cipher)]);
  }
  async function receive(bytes){
-   if(working||rebuilding||accepted||closed||bytes.length<30||bytes.length>24000)return;
+   if(working||rebuilding||closed||bytes.length<30||bytes.length>24000)return;
    working=true;
    try{
      const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
      const msg=JSON.parse(dec.decode(data));
      if(!/^[0-9a-f]{16}$/.test(msg.id))return;
+     if(msg.id===(homeLAN?signal.id:guestId)&&msg.round===round){
+       if(msg.kind==='ice'&&peer33.remoteDescription&&msg.candidate?.candidate?.startsWith('candidate:')&&!msg.candidate.candidate.includes(' typ relay ')){
+         if(!peer33.remoteDescription.sdp.includes(msg.candidate.candidate))await peer33.addIceCandidate(msg.candidate);
+         return;
+       }
+       if(homeLAN&&msg.kind==='retry'){retry();return}
+       if(!homeLAN&&msg.kind==='ack'){confirmed=true;hint.textContent='房主已确认，正在检测设备间的连接…';return}
+     }
+     if(homeLAN&&accepted){
+       if(msg.kind==='answer'&&msg.id===signal.id&&msg.round===round)announce({kind:'ack',round});
+       return;
+     }
      if(homeLAN){
-       if(msg.kind==='hello'&&(!signal.id||signal.id===msg.id)){if(!signal.id){signal.id=msg.id;watchdog(16000);hint.textContent='好友正在加入，请保持此页打开…'}await announce()}
+       if(msg.kind==='hello'&&(!signal.id||signal.id===msg.id)){if(!signal.id){signal.id=msg.id;paired();watchdog(16000);hint.textContent='好友正在加入，请保持此页打开…'}await announce()}
        else if(msg.kind==='answer'&&msg.id===signal.id&&(msg.round??0)===round){
-         await peer33.setRemoteDescription({type:'answer',sdp:decode33(msg.answer)});
-         accepted=true;watchdog(round?11000:6500);hint.textContent=round?'正在验证新的直连路径…':'好友已加入，正在直连…';
+         await peer33.setRemoteDescription({type:'answer',sdp:wifiSdp33(decode33(msg.answer),peerIP)});
+         confirmed=accepted=true;announce({kind:'ack',round});watchdog(round?11000:6500);hint.textContent=round?'正在验证新的直连路径…':'好友已加入，正在直连…';
        }
      }else if(msg.id===guestId&&msg.kind==='blocked'&&msg.round>=round){
        clearTimeout(timer);hint.textContent=directHint+' 等待房主点击重新尝试。';
      }else if(msg.id===guestId&&msg.kind==='offer'&&(signal.kind==='hello'||msg.round>round)){
-       if(msg.round>round){round=msg.round;makePeer(round);hint.textContent='正在重新探测直连地址…'}
+       paired();requested=false;if(msg.round>round){round=msg.round;makePeer(round);hint.textContent='正在重新探测直连地址…'}
        watchdog(23000);
-       await peer33.setRemoteDescription({type:'offer',sdp:decode33(msg.offer)});
+       await peer33.setRemoteDescription({type:'offer',sdp:wifiSdp33(decode33(msg.offer),peerIP)});
        signal={kind:'answer',round,answer:await local33(await peer33.createAnswer())};
-       hint.textContent='已找到房主，正在直连…';await announce();
+       hint.textContent='已发送应答，等待房主确认…';await announce();
      }
    }catch(err){if(err.message==='ice')hint.textContent='无法获取局域网地址，请检查本地网络权限。'}
    finally{working=false}
@@ -160,12 +201,12 @@ async function invite33(out,note){
  }
  const heartbeat=setInterval(()=>{
    if(Date.now()-lastPing>12000){send(192,[]);lastPing=Date.now()}
-   if(!homeLAN||round>0&&!accepted&&!rebuilding)announce();
+   if(requested)requestNewRound();else if(!homeLAN&&!confirmed||round>0&&!accepted&&!rebuilding&&homeLAN)announce();
  },1800);
  const expire=setTimeout(()=>{
    stopInvite33();formLAN.hidden=true;hint.textContent='邀请已超时，请房主重新开房并分享新链接。';
  },300000);
- stopInvite33=()=>{closed=true;clearTimeout(timer);clearInterval(heartbeat);clearTimeout(expire);ws?.close()};
+ stopInvite33=()=>{closed=true;clearInterval(ticker);panel.hidden=true;clearTimeout(timer);clearInterval(heartbeat);clearTimeout(expire);ws?.close()};
  connect();
 }
 

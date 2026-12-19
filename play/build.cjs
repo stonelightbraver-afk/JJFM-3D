@@ -48,7 +48,7 @@ const control=transform(read('../lan/control.js'),[
 const html=transform(read('../lan/JJFM_7v7.html').replaceAll('src="','src="../lan/'),[
  ['../lan/jjfm-core.js','core.js'],
  ['href="lan.css"','href="../lan/lan.css"><link rel="stylesheet" href="room.css"><link rel="stylesheet" href="stars.css"'],
- ['/* LAN_RUNTIME */',[lan,room,read('invite.js'),control,read('effects.js')].join('\n')],
+ ['/* LAN_RUNTIME */',[lan,room,read('wifi.js'),read('invite.js'),control,read('effects.js')].join('\n')],
  ['const rotate=(phone.matches',"const rotate=document.getElementById('lan')?.hidden && (phone.matches"],
  ['2502 对阵 2503 · 七人制','自由组队 · 七人制'],
  ["document.getElementById('club')?.value==='2503'?'2503':'2502'","document.getElementById('club')?.value||'2502'"],

@@ -1,6 +1,6 @@
 // Local ICE candidates with encrypted invitation signaling.
 let peer33,channel33,otherVisible=false;
-const base33=location.origin+location.pathname+'?v=direct2';
+const base33=location.origin+location.pathname+'?v=wifi3';
 function encode33(sdp){return btoa(sdp).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}
 function decode33(text){
  const value=text.trim().split('#join=').pop().replace(/\s/g,'');
@@ -22,7 +22,10 @@ function status33(){
  if(!homeLAN){guestHUD.hidden=false;guestHUD.textContent='等待房主开球';inputLAN(0)}
 }
 function beat33(){
- if(channel33?.readyState==='open')channel33.send(JSON.stringify([document.hidden?0:1,performance.now()]));
+ if(channel33?.readyState==='open'){
+   if(!readyLAN)channel33.send(JSON.stringify(['team',...choices33[homeLAN?'blue':'red']]));
+   channel33.send(JSON.stringify([document.hidden?0:1,performance.now()]));
+ }
 }
 function bind33(c){
  channel33=c;c.binaryType='arraybuffer';

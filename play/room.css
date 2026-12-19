@@ -11,3 +11,9 @@
 #lan small{font-size:11px}
 #lan footer{margin-top:10px;display:flex;justify-content:space-between;gap:6px}
 #lan #netNote{color:#f9df98;font-size:13px}
+
+#lan #wifiPanel33{border:1px solid #39615c;padding:12px;border-radius:10px;background:#071a23;margin:10px 0;font-size:13px}
+#step33{white-space:pre-line;color:#b9dbef}
+#wifiPanel33 summary{color:#bcfb71;cursor:pointer;margin:7px 0}
+#lan #peerIp33{font-size:16px;user-select:text;margin-right:5px}
+#ipNote33{color:#ffdc94}

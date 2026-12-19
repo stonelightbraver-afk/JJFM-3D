@@ -4,6 +4,7 @@ function trigger33(p,id){
  if(!homeLAN||p.star!==id||state.mode!=='playing'||p.starUntil>state.elapsedSec)return false;
  p.starUntil=state.elapsedSec+12;
  startFx33(fx33.seq+1,starters.indexOf(p),id);
+ if(channel33?.readyState==='open')channel33.send(JSON.stringify(['fx',fx33.seq,fx33.slot,id]));
  return true;
 }
 const banner33=document.createElement('b');banner33.id='skill33';banner33.hidden=true;document.body.append(banner33);
@@ -51,5 +52,6 @@ function showCooldown33(){
    cooldown33.style.color=wait?'#c0c9ce':legends33[unit.star][4];
  }
 }
+
 
 

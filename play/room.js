@@ -1,6 +1,6 @@
 // Local ICE candidates with encrypted invitation signaling.
 let peer33,channel33,otherVisible=false;
-const base33=location.origin+location.pathname;
+const base33=location.origin+location.pathname+'?v=direct2';
 function encode33(sdp){return btoa(sdp).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')}
 function decode33(text){
  const value=text.trim().split('#join=').pop().replace(/\s/g,'');
@@ -29,6 +29,7 @@ function bind33(c){
  sock={get readyState(){return c.readyState==='open'?1:0},get bufferedAmount(){return c.bufferedAmount},
    send(data){if(c.readyState==='open')c.send(data)}};
  c.onopen=()=>{
+   if(channel33!==c)return;
    stopInvite33();lastReply=performance.now();formLAN.hidden=true;
    hint.textContent='已连接，等待对方回到网页…';beat33();
  };
@@ -37,6 +38,10 @@ function bind33(c){
    if(typeof e.data==='string'){
      let m;try{m=JSON.parse(e.data)}catch{return}
      if(!Array.isArray(m)||!Number.isFinite(m[1]))return;
+     if(m[0]==='fx'){
+       if(!homeLAN&&m.slice(1).every(Number.isSafeInteger)&&m[1]>fx33.seq)startFx33(m[1],m[2],m[3]);
+       return;
+     }
      if(m[0]===2){latencyLAN=Math.max(0,Math.round(lastReply-m[1]));return}
      otherVisible=m[0]===1;sock.send(JSON.stringify([2,m[1]]));status33();return;
    }
@@ -48,7 +53,7 @@ function bind33(c){
      prevLAN=nextLAN;nextLAN=frame;arrivedLAN=performance.now();
    }
  };
- c.onclose=()=>paused33('连接已结束。请重新开房，分享新链接。');
+ c.onclose=()=>{if(channel33===c&&rosterReady33)paused33('连接已结束。请重新开房，分享新链接。')};
 }
 setInterval(()=>{
  if(channel33?.readyState!=='open')return;
@@ -78,10 +83,7 @@ async function initLAN(){
  lobby.querySelector('section').insertAdjacentHTML('beforeend','<footer><a href="./">重新开房</a><a href="../">返回校园版</a></footer>');
  formLAN.hidden=true;hint.textContent='正在准备连接…';
  try{
-   peer33=new RTCPeerConnection({iceServers:[]});
-   peer33.onconnectionstatechange=()=>{
-     if(peer33.connectionState==='failed'){stopInvite33();formLAN.hidden=true;paused33('连接失败。请检查是否在同一 Wi-Fi、是否允许局域网访问，并重新开房。')}
-   };
    await invite33(byId('out33'),byId('netNote'));
  }catch(err){hint.textContent=err.message==='link'?'邀请链接已失效，请让房主分享新链接。':'请检查网络权限，使用新版 Chrome 或 Edge 打开。'}
 }
+

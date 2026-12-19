@@ -1,0 +1,15 @@
+#draft33 .teams33,#draft33 .stars33{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+#draft33 .stars33{grid-template-columns:repeat(3,1fr)}
+#lan #draft33 button{padding:8px 2px;margin:0;border:1px solid #33555b;background:#102c35;color:#f6fffd;font-size:clamp(12px,2vw,15px)}
+#draft33 span{display:block;font-size:11px;letter-spacing:1px}
+#lan #draft33 button[aria-pressed=true]{background:#294f3b;border-color:#bcfb71;color:#ceff94}
+#lan #draft33 #lock33{width:100%;background:#bcfb71;color:#062729;padding:10px}
+#desc33{border-left:3px solid;padding:8px 12px;background:#061b23;font-size:13px}
+#lan #eleven33{font-size:12px;color:#bdd4de}
+#skill33{position:fixed;top:23%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:9100;padding:7px 16px;background:#051927dc;font:bold italic clamp(12px,2vw,19px) system-ui;border-bottom:2px solid;white-space:nowrap}
+body.away #skill33:not([hidden]){display:block!important}
+#lan{align-items:safe center}
+#lan section{padding:18px 22px}
+#lan #draft33,#lan section div{touch-action:pan-y}
+#cooldown33{position:fixed;top:31%;left:10px;z-index:9000;padding:5px 10px;border-radius:6px;background:#051d29cb;font:700 12px system-ui;pointer-events:none}
+body.away #cooldown33:not([hidden]){display:block!important}

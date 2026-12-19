@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>JJFM V3.3 LAN · 局域网双人对战</title>
-  <script src="../lan/jjfm-core.js"></script>
+  <script src="core.js"></script>
   <script src="../lan/three.r128.min.js"></script>
   <script src="../lan/player-rig.js"></script>
   <script src="../lan/motion-data.js"></script>
@@ -1048,7 +1048,7 @@
 @keyframes enter31{from{opacity:0;top:10%}}
 @media(max-width:790px){#board31 button,#board31 .pitch31 button{font-size:11px;min-width:0;padding:5px}#board31 section{padding:8px}.columns31{gap:6px}}
 @media(max-width:570px){.columns31{grid-template-columns:1fr}}
-</style><link rel="stylesheet" href="../lan/lan.css"><link rel="stylesheet" href="room.css"></head>
+</style><link rel="stylesheet" href="../lan/lan.css"><link rel="stylesheet" href="room.css"><link rel="stylesheet" href="stars.css"></head>
 <body>
   <style>
     #match-actions{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:48;white-space:nowrap;background:#081d30e8;color:white;border-radius:16px;padding:4px 8px;font:bold 12px sans-serif;touch-action:none}
@@ -1229,7 +1229,7 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
     <div class="modal-card">
       <div class="brand-pill">⚽ 3D PRO SOCCER ENGINE · PRO</div>
       <h1 class="modal-title">JJFM · 七人制</h1>
-      <p class="modal-subtitle">2502 对阵 2503 · 七人制 2-3-1<br>摇杆推到底冲刺。进攻时轻点快出，按住 A、B、C 蓄力，松手出球。B 上滑直塞，C 上滑长传直塞。右上方下滑或按 R 马赛回旋。防守时按住 J / Z 或触屏 B 持续逼抢。</p>
+      <p class="modal-subtitle">自由组队 · 七人制 2-3-1<br>摇杆推到底冲刺。进攻时轻点快出，按住 A、B、C 蓄力，松手出球。B 上滑直塞，C 上滑长传直塞。右上方下滑或按 R 马赛回旋。防守时按住 J / Z 或触屏 B 持续逼抢。</p>
 
       <label class="setting-label">选择球队 · 蓝方进攻 →
         <select id="club" style="padding:7px 16px;border-radius:10px;background:#123349;color:white;font-weight:700"><option>2502</option><option>2503</option></select>
@@ -1932,9 +1932,9 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
 
         ctx.fillStyle = '#60a5fa';
         ctx.font = '900 42px "PingFang SC", Inter, Arial, sans-serif';
-        ctx.fillText(document.getElementById('club')?.value==='2503'?'2503':'2502', 110, 108);
+        ctx.fillText(document.getElementById('club')?.value||'2502', 110, 108);
         ctx.fillStyle = '#f87171';
-        ctx.fillText(document.getElementById('club')?.value==='2503'?'2502':'2503', 402, 108);
+        ctx.fillText(document.getElementById('club')?.dataset.red||'2503', 402, 108);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 64px Inter, Arial, sans-serif';
@@ -2447,7 +2447,7 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
       const {startRoulette,intercept,aerial,spaceScore,fatigue,forecast,reaction,resetRules,callPlay,restartFoul,stepPenalty,advanceRoulette,angleDiff,getClosestPlayer,findPassTarget,clearOffsideState,getSecondLastDefenderX,recordOffsideSnapshot,kickBall,executePass,executeShot,executeTackle,updateGoalkeeper,resolvePlayerCollisions,updateBall,updateAIOutfield,prepareTeams,resetTactics,resetStamina}=jj.createWorld({timedKicks:true,
         THREE,players,ball,state,input,keys,offsideState,sfx,showToast,rumbleGamepad,triggerGoal,triggerOffside,startSetPiece,weights,renderBall,
         autoplay:()=>spectate,motion:(p,k)=>JJMotion.contact(p,k,ball),onFoul:signalFoul,credit,travel,
-        onPass:p=>passStart(p),onShot:p=>shotStart(p,state.mode==='penalty'?'点球':p.jumpUntil>state.elapsedSec?'头球':'射门'),
+        star:trigger33,onPass:p=>passStart(p),onShot:p=>shotStart(p,state.mode==='penalty'?'点球':p.jumpUntil>state.elapsedSec?'头球':'射门'),
         onSkill:(p,win)=>credit(p,win?'过人':'过人失败',win?.1:-.05),
         onNet(pos,speed){
           const item=netPanels.find(n=>n.side===Math.sign(pos.x));
@@ -2529,7 +2529,71 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
         }));
       }
       const byId=id=>document.getElementById(id),teamPicker=byId('club');
-      const club=side=>side==='blue'?teamPicker.value:(teamPicker.value==='2502'?'2503':'2502');
+      const choices33={blue:[2502,0],red:[2503,0]};
+const legends33=[
+ ['原班阵容','全员出战','保留班队首发，不替换球员。',0,'#bcfb71'],
+ ['罗哥','雷霆重炮','ST · 30 米内普通射门蓄力 65% 起，球速提升 14%，金色闪电。',6,'#ffcb38',91,98,80,88,48,88],
+ ['梅东','幻影回旋','CM · 持球按 R 或点回旋，加快转身并提高过人成功率，青色双环。',4,'#43edff',90,91,96,99,46,79],
+ ['加泰蓝白球王','穿云直塞','CM · 按 L 或直塞，地面直塞到达速度提高 30%，蓝白引导线。',4,'#81adff',83,87,99,94,63,84],
+ ['哈绿德','禁区猎手','ST · 16 米内普通射门，降低出球高度和偏差，绿焰冲击。',6,'#8dff49',94,97,76,82,52,97],
+ ['亚麻儿','月牙内切','RW · 距球门 12–28 米、偏离中线 5 米以上，普通射门变为紫色弧线球。',5,'#e388ff',96,89,92,97,45,81]
+];
+function classPlayer33(row,i){
+ const [num,name,pos,pac,sho,pas,dri,def,phy]=row;
+ return {...BLUE_ROSTER[i%7],num,name,pos,isGK:pos==='GK',stats:{pac,sho,pas,dri,def,phy},
+  ovr:Math.round((pac+sho+pas+dri+def+phy)/6),talent:pos==='GK'?'守门员':pos+' · 班队球员'};
+}
+for(const [id,rows] of Object.entries({"2501":[[4,"石昊轩","LB",72,77,77,67,76,76],[5,"韦章孝","CB",55,59,68,57,80,69],[8,"程昊君","CM",61,75,81,72,79,79],[7,"钱秉辰","ST",77,67,69,50,61,65],[1,"侯雅洁","GK",44,24,51,23,68,77],[6,"瞿力扬","RB",71,76,67,68,76,75],[11,"王逸轩","CB",63,34,52,20,54,61],[9,"朱子俞","ST",72,77,71,85,65,76]],"2504":[[8,"吴何铭","DM",58.6,78,78,85,78,65],[7,"陈子昂","RW",88,77,71,79,63,73],[6,"陈羿","GK",71,69,75,72,79,79],[4,"黄子鱼","CB",51,45,56,0,67,69],[15,"印子彦","CM",56,51,61,19,58,68],[40,"焯雄阁","CB",44,44,44,14,67,68]]})){
+ if(id==='2504')rows.push([19,'青训边锋','LW',74,64,68,72,45,70]);
+ const order=id==='2501'?[1,4,5,9,8,6,7,11]:[6,4,40,19,15,7,8];
+ const ordered=order.map(n=>rows.find(r=>r[0]===n));
+ clubs[id]=ordered.slice(0,7).map(classPlayer33);
+ reserves[id]=ordered.slice(7);
+}
+function lineup33(side){
+ const [id,star]=choices33[side],all=[...clubs[id],...substitutes(id)];
+ if(star){
+   const [name,skill,,slot,color,...attrs]=legends33[star];
+   const unit=classPlayer33([90+star,name,BLUE_ROSTER[slot].pos,...attrs],slot);
+   Object.assign(unit,{ovr:Math.round((attrs[0]+attrs[1]+attrs[2]+attrs[3])/4),boot:parseInt(color.slice(1),16),talent:'★ '+skill,star});
+   all.push(all[slot]);all[slot]=unit;
+ }
+ return all;
+}
+function draft33(){
+ const side=homeLAN?'blue':'red',pick=choices33[side];
+ lobby.querySelector('h2').textContent=homeLAN?'蓝队 · 选择阵容':'红队 · 选择阵容';
+ hint.textContent='自由选队，可与对手同队。每队可邀请一名球星。';
+ const panel=document.createElement('div');panel.id='draft33';
+ panel.innerHTML='<div class="teams33"></div><div class="stars33"></div><div id="desc33"></div><p id="eleven33"></p><button id="lock33">确认阵容 →</button>';
+ lobby.querySelector('section').insertBefore(panel,formLAN);
+ function draw(){
+   panel.querySelectorAll('button[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(pick[+b.dataset.pick]===+b.value)));
+   const star=legends33[pick[1]];
+   byId('desc33').style.borderColor=star[4];byId('desc33').textContent=star[2]+(pick[1]?' 冷却 12 秒。':'');
+   byId('eleven33').textContent='首发　'+lineup33(side).slice(0,7).map(p=>p.name).join(' · ');
+ }
+ function add(k,v,title,skill,color){
+   const b=document.createElement('button');b.type='button';b.value=v;b.dataset.pick=k;
+   b.innerHTML=title+(skill?'<span style="color:'+color+'">'+skill+'</span>':'');
+   b.onclick=()=>{pick[k]=v;draw()};panel.children[k].append(b);
+ }
+ for(let id=2501;id<=2504;id++)add(0,id,id);
+ legends33.forEach(([name,skill,,,color],i)=>add(1,i,name,skill,color));
+ draw();
+ return new Promise(resolve=>byId('lock33').onclick=()=>{panel.remove();resolve()});
+}
+let rosterReady33=false;
+function accept33(message){
+ if(rosterReady33||message.length!==3||![2501,2502,2503,2504].includes(message[1])||!Number.isInteger(message[2])||!legends33[message[2]])return;
+ choices33[homeLAN?'red':'blue']=message.slice(1);
+ teamPicker.value=club('blue');teamPicker.onchange();
+ byId('btn-kickoff').textContent='双人开球　'+club('blue')+' vs '+club('red');
+ byId('ai-tactic-pill').textContent=club('red')+' · 防守';
+ rosterReady33=true;beat33();status33();
+}
+
+const club=side=>String(choices33[side][0]);
       const kits=new Map(),starters=players.slice();
       for(const p of players){
         const rig={};
@@ -2538,7 +2602,7 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
       }
       function dress(p,info){
         lastHudPlayer=null;
-        const key=p.team+info.name;
+        p.star=info.star||0;p.starUntil=0;const key=p.team+info.name;
         if(!kits.has(key))kits.set(key,createPlayerMesh(p.team,info));
         const rig=kits.get(key);
         p.group.visible=false;
@@ -2554,12 +2618,12 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
       let bench=[];
       function syncClubs(){
         for(const side of ['blue','red']){
-          const id=club(side);
+          const id=club(side),roster=lineup33(side);teamPicker.dataset.red=club('red');
           for(const el of document.querySelectorAll('[data-club="'+side+'"]'))el.textContent=id;
           const slots=starters.filter(p=>p.team===side);
-          slots.forEach((p,i)=>{const origin=(side==='blue'?BLUE_ROSTER:RED_ROSTER)[i];Object.assign(p,{pos:origin.pos,homeX:origin.homeX,homeZ:origin.homeZ});dress(p,clubs[id][i])});
+          slots.forEach((p,i)=>{const origin=(side==='blue'?BLUE_ROSTER:RED_ROSTER)[i];Object.assign(p,{pos:origin.pos,homeX:origin.homeX,homeZ:origin.homeZ});dress(p,roster[i])});
         }
-        bench=substitutes(club('blue'));
+        bench=lineup33('blue').slice(7);
         byId('model-name').textContent=club('red')+' · 训练策略 G'+model.generation;
         updateJumbotron(0,0);
       }
@@ -2573,7 +2637,7 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
       function resetRecords(){
         sameWindow=false;
         setPiece.hold=null;state.aim=null;
-        logs=[];queues=[];redBench=substitutes(club('red'));windows31=used31=0;focus31=pass31=assist31=shot31=null;
+        logs=[];queues=[];redBench=lineup33('red').slice(7);windows31=used31=0;focus31=pass31=assist31=shot31=null;
         players.forEach(enroll);cabinet.hidden=true;byId('sub31').hidden=true;
       }
       function credit(p,name,points){
@@ -4493,10 +4557,9 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
 
       const phone = matchMedia('(any-pointer: coarse), (hover: none)');
       let sideways = false;
-      function lobbySafe(){return !!document.getElementById('lan')?.hidden}
       function syncOrientation() {
         const w=window.innerWidth,h=window.innerHeight;
-        const rotate=lobbySafe() && (phone.matches || navigator.maxTouchPoints>0) && w<h;
+        const rotate=document.getElementById('lan')?.hidden && (phone.matches || navigator.maxTouchPoints>0) && w<h;
         if (rotate!==sideways) {
           resetJoy();
           cancelTimedCharge();
@@ -4523,7 +4586,7 @@ body:has(#air31:not(:empty)) #event-toast{visibility:hidden}
         const renderStatPill = (lbl, val) => `<div class="sq-pill">${lbl}<b class="${val >= 88 ? 'elite' : ''}">${val}</b></div>`;
         function renderSquad(){
         const id=club('blue');
-        listEl.innerHTML = [...clubs[id],...substitutes(id)].map(p => `
+        listEl.innerHTML = lineup33('blue').map(p => `
           <div class="squad-row">
             <div class="squad-row-top">
               <div><strong style="font-size:13px;">#${p.num} ${p.name}</strong> <span class="pc-pos" style="margin-left:4px;">${p.pos}</span> <span style="font-size:11px;color:#6ee7b7;margin-left:4px;">${p.talent}</span></div>
@@ -5254,7 +5317,7 @@ function status33(){
    if(readyLAN)paused33('已暂停，请双方保持网页在前台。');
    return;
  }
- if(readyLAN||channel33?.readyState!=='open')return;
+ if(!rosterReady33||readyLAN||channel33?.readyState!=='open')return;
  readyLAN=true;lobby.hidden=true;syncOrientation();
  if(!homeLAN){guestHUD.hidden=false;guestHUD.textContent='等待房主开球';inputLAN(0)}
 }
@@ -5267,22 +5330,22 @@ function bind33(c){
    send(data){if(c.readyState==='open')c.send(data)}};
  c.onopen=()=>{
    lastReply=performance.now();formLAN.hidden=true;
-   hint.textContent='已连接，等待对方回到网页…';beat33();
+   c.send(JSON.stringify(['team',...choices33[homeLAN?'blue':'red']]));hint.textContent='已连接，等待对方回到网页…';beat33();
  };
  c.onmessage=e=>{
    lastReply=performance.now();
    if(typeof e.data==='string'){
      let m;try{m=JSON.parse(e.data)}catch{return}
      if(!Array.isArray(m)||!Number.isFinite(m[1]))return;
-     if(m[0]===2){latencyLAN=Math.max(0,Math.round(lastReply-m[1]));return}
+     if(m[0]==='team'){accept33(m);return}if(m[0]===2){latencyLAN=Math.max(0,Math.round(lastReply-m[1]));return}
      otherVisible=m[0]===1;sock.send(JSON.stringify([2,m[1]]));status33();return;
    }
    if(!readyLAN)return;
    if(homeLAN&&e.data.byteLength===2)remoteInput(new Uint16Array(e.data)[0]);
-   if(!homeLAN&&e.data.byteLength===4096){
+   if(!homeLAN&&e.data.byteLength===4116){
      const frame=new Float32Array(e.data);
      if(!frame.every(Number.isFinite))return;
-     prevLAN=nextLAN;nextLAN=frame;arrivedLAN=performance.now();
+     if(frame[1027])startFx33(frame[1024],frame[1025],frame[1026]);prevLAN=nextLAN;nextLAN=frame;arrivedLAN=performance.now();
    }
  };
  c.onclose=()=>paused33('连接已结束。请重新开房，交换新的邀请和应答码。');
@@ -5309,8 +5372,8 @@ async function local33(description){
 }
 async function initLAN(){
  byId('btn-kickoff').textContent='双人开球　2502 vs 2503';
- teamPicker.value='2502';teamPicker.disabled=true;watchAI.checked=false;watchAI.disabled=true;syncClubs();
- lobby.querySelector('h2').textContent=homeLAN?'创建对战　/　2502 蓝队':'加入对战　/　2503 红队';
+ teamPicker.value='2502';teamPicker.add(new Option('2501','2501'));teamPicker.add(new Option('2504','2504'));teamPicker.disabled=true;watchAI.checked=false;watchAI.disabled=true;syncClubs();
+ formLAN.hidden=true;await draft33();lobby.querySelector('h2').textContent=homeLAN?'创建对战 · '+club('blue')+' 蓝队':'加入对战 · '+club('red')+' 红队';
  formLAN.innerHTML='<textarea id="out33" readonly rows="2" aria-label="配对信息"></textarea><button id="copy33" type="button">复制</button><span id="netNote"></span><div id="back33"><textarea rows="2" id="in33" placeholder="粘贴对方发回的应答码" aria-label="应答码"></textarea><button id="confirm33">连接并进入比赛</button></div>';
  lobby.querySelector('section').insertAdjacentHTML('beforeend','<footer><a href="./">重新开房</a><a href="../">返回校园版</a></footer>');
  const out=byId('out33'),note=byId('netNote'),copy=byId('copy33');
@@ -5406,7 +5469,7 @@ function moveRed(p,dt){
 function sendLAN(now){
   if(now-lastFrame<32||sock.bufferedAmount>12288)return;
   lastFrame=now;
-  const a=new Float32Array(1024);
+  const a=new Float32Array(1029);
   function put(o,i){o.position.toArray(a,i);o.quaternion.toArray(a,i+3)}
   put(ball.mesh,0);
   let i=7;
@@ -5421,7 +5484,7 @@ function sendLAN(now){
   const detail=state.mode==='setpiece'&&setPiece.team==='red'?'Q 换方案 · A/D 瞄准 · J 开球 '+(setPiece.options[setPiece.tactic]?.name||''):state.mode==='penalty'?'A/D 选择方向 · K 确定':'';
   const str=[HUD_ELS.clock.textContent,selected?.name||'',detail].join('|');
   for(let j=0;j<Math.min(59,str.length);j++)a[963+j]=str.charCodeAt(j);
-  sock.send(a);
+  a.set([fx33.seq,fx33.slot,fx33.skill,Number(now-fx33.time<1200),(starters.find(p=>p.team==='red'&&p.star)?.starUntil||0)-state.elapsedSec],1024);sock.send(a);
 }
 let hudLAN='';
 function drawLAN(now){
@@ -5435,7 +5498,7 @@ function drawLAN(now){
   let i=7;
   starters.forEach((p,k)=>{
     const num=h[949+k];
-    if(num>=0&&p.num!==num){const info=clubs[club(p.team)].find(q=>q.num===num);if(info)dress(p,info)}
+    if(num>=0&&p.num!==num){const info=lineup33(p.team).find(q=>q.num===num);if(info)dress(p,info)}
     p.group.visible=num>=0;place(p.group,i);place(p.bodyRoot,i+7);i+=14;
     for(const j of JJMotion.bones(p)){rot(j,i);i+=4}
   });
@@ -5447,11 +5510,67 @@ function drawLAN(now){
   activeRing.visible=!!p&&[2,6].includes(mode);
   if(p){activeRing.position.set(p.group.position.x,.06,p.group.position.z);activeRing.material.color.setHex(0xff4242)}
   const [clock,name,detail]=String.fromCharCode(...h.slice(963)).split('\0')[0].split('|');
-  const title=mode===0?'JJFM  /  LAN　·　已连接\n2503 红队　← 向左进攻\n等待房主开球…\nWASD 移动　Shift 冲刺　Q 切换　R 回旋\nJ 传球 / 逼抢　K 射门 / 铲抢　L 直塞　U 长传':'2502  '+h[944]+' : '+h[945]+'  2503　'+clock+'　'+(labelsLAN[mode]||'比赛中')+'　'+latencyLAN+' ms\n'+(detail||(mode===2?name+'　体力 '+Math.round(h[943])+(h[948]?'　蓄力 '+Math.round(h[948])+'%':''):''));
+  const title=mode===0?'JJFM  /  LAN　·　已连接\n'+club('red')+' 红队　← 向左进攻\n等待房主开球…\nWASD 移动　Shift 冲刺　Q 切换　R 回旋\nJ 传球 / 逼抢　K 射门 / 铲抢　L 直塞　U 长传':club('blue')+'  '+h[944]+' : '+h[945]+'  '+club('red')+'　'+clock+'　'+(labelsLAN[mode]||'比赛中')+'　'+latencyLAN+' ms\n'+(detail||(mode===2?name+'　体力 '+Math.round(h[943])+(h[948]?'　蓄力 '+Math.round(h[948])+'%':''):''));
   if(title!==hudLAN){guestHUD.textContent=hudLAN=title;updateJumbotron(h[944],h[945])}
   padLAN.hidden=!phone.matches||![2,5,6].includes(mode);
-  renderer.render(scene,camera);
+  paint33(now);renderer.render(scene,camera);
 }
+
+// Cooldowns and skill events are owned by the host, sampled with the pose packet.
+const fx33={seq:0,slot:0,skill:0,time:0,trail:[]};
+function trigger33(p,id){
+ if(!homeLAN||p.star!==id||state.mode!=='playing'||p.starUntil>state.elapsedSec)return false;
+ p.starUntil=state.elapsedSec+12;
+ startFx33(fx33.seq+1,starters.indexOf(p),id);
+ return true;
+}
+const banner33=document.createElement('b');banner33.id='skill33';banner33.hidden=true;document.body.append(banner33);
+const ribbon33=new THREE.Group();scene.add(ribbon33);ribbon33.visible=false;
+const gem33=new THREE.OctahedronGeometry(1);
+const shards33=Array.from({length:32},(_,i)=>{
+ const mesh=new THREE.Mesh(gem33,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));
+ ribbon33.add(mesh);return mesh;
+});
+function startFx33(seq,slot,skill){
+ if(!starters[slot]||!legends33[skill]||!skill||seq===fx33.seq)return;
+ Object.assign(fx33,{seq,slot,skill,time:performance.now(),trail:[]});
+ const [name,title,,,color]=legends33[skill];
+ banner33.textContent=name+'　✦　'+title;banner33.style.color=color;
+}
+function paint33(now){showCooldown33();
+ const {time,skill,slot,trail}=fx33,t=(now-time)/1000;
+ const alive=!!skill&&t<1.35;
+ banner33.hidden=!alive;ribbon33.visible=alive;
+ if(!alive)return;
+ const pos=skill===2?starters[slot].group.position:ball.mesh.position;
+ trail.unshift(pos.clone());if(trail.length>32)trail.pop();
+ shards33.forEach((m,i)=>{
+   const f=i/32,a=f*Math.PI*4+t*7;
+   m.material.color.set(i%4?legends33[skill][4]:'#ffffff');
+   m.material.opacity=Math.min(1,(1.35-t)*3)*(1-f*.7);
+   m.position.copy(trail[Math.min(trail.length-1,i)]);
+   m.scale.setScalar(.24-f*.14);
+   if(skill===1){m.position.y+=i%2?.35:-.05;m.scale.x*=2.5}
+   if(skill===2){m.position.copy(pos);m.position.x+=Math.cos(a)*1.25;m.position.z+=Math.sin(a)*1.25;m.position.y+=i<16?.22:1.2}
+   if(skill===3){m.position.z+=i%2?.4:-.4;m.scale.x*=2}
+   if(skill===4){m.position.y+=f*1.5;m.scale.y*=2.8}
+   if(skill===5){m.position.y+=.5*Math.sin(a);m.position.z+=.5*Math.cos(a)}
+ });
+}
+const cooldown33=document.createElement('div');cooldown33.id='cooldown33';cooldown33.hidden=true;document.body.append(cooldown33);
+function showCooldown33(){
+ const unit=starters.find(p=>p.team===(homeLAN?'blue':'red')&&p.star&&!p.sentOff);
+ cooldown33.hidden=!unit||!readyLAN||(homeLAN?state.mode!=='playing':nextLAN?.[946]!==2);
+ if(cooldown33.hidden)return;
+ const wait=Math.max(0,Math.ceil(homeLAN?unit.starUntil-state.elapsedSec:nextLAN[1028]));
+ const text=legends33[unit.star][1]+' · '+(wait?wait+'s':'就绪');
+ if(cooldown33.textContent!==text){
+   cooldown33.textContent=text;
+   cooldown33.style.color=wait?'#c0c9ce':legends33[unit.star][4];
+ }
+}
+
+
 
 function tick(timeNow) {
         rafId = requestAnimationFrame(tick);
@@ -5541,7 +5660,7 @@ function tick(timeNow) {
           attr.needsUpdate=true;
         }
         drawActions();updateCamera(dt);labelPlayers();
-        renderer.render(scene, camera);
+        paint33(timeNow);renderer.render(scene, camera);
         if(++frames>=15&&timeNow-frameStart>1000){
           perfReadout.textContent=Math.round(1000*frames/(timeNow-frameStart))+' FPS';
           frameStart=timeNow;frames=0;

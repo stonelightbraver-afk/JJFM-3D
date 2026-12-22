@@ -1,0 +1,5 @@
+JJFM campus rendering assets
+- Poly Haven Grass Path 3 (CC0): https://polyhaven.com/a/grass_path_3
+- Poly Haven Kloppenheim 06 Pure Sky (CC0): https://polyhaven.com/a/kloppenheim_06_puresky
+- Kenney Mini Forest tree and colormap (CC0): https://www.getcarve.app/assets/mini-forest-tree
+- Three.js r128 GLTFLoader and RGBELoader (MIT): see THREE-LICENSE.txt.
